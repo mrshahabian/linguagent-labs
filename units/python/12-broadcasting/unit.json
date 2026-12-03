@@ -4,7 +4,7 @@
  "track": "python",
  "order": 10,
  "minutes": 55,
- "tests": 32,
+ "tests": 33,
  "kind": "exercises",
  "app": "https://linguagent.com/courses/python/broadcasting",
  "colab": "https://colab.research.google.com/github/mrshahabian/linguagent-labs/blob/main/units/python/12-broadcasting/lab.ipynb",
@@ -65,7 +65,7 @@
    "test_targets": [
     "TestBroadcastShape"
    ],
-   "solution": "def broadcast_shape(a, b):\n    \"\"\"Return the shape a and b broadcast to, or None if incompatible.\n\n    The rule: align the shapes from the RIGHT, pad the shorter with 1s, and\n    for each axis the sizes must be equal or one of them must be 1. The\n    result takes the larger of the two.\n\n    broadcast_shape((3, 1), (1, 4)) -> (3, 4)\n    broadcast_shape((3,), (4,))     -> None\n    \"\"\"\n    width = max(len(a), len(b))\n    left = (1,) * (width - len(a)) + tuple(a)\n    right = (1,) * (width - len(b)) + tuple(b)\n    out = []\n    for x, y in zip(left, right):\n        if x != y and x != 1 and y != 1:\n            return None\n        out.append(max(x, y))\n    return tuple(out)"
+   "solution": "def broadcast_shape(a, b):\n    \"\"\"Return the shape a and b broadcast to, or None if incompatible.\n\n    The rule: align the shapes from the RIGHT, pad the shorter with 1s, and\n    for each axis the sizes must be equal or one of them must be 1. The\n    result takes the size that is not 1 (a 1 against a 0 gives 0, not 1).\n\n    broadcast_shape((3, 1), (1, 4)) -> (3, 4)\n    broadcast_shape((3,), (4,))     -> None\n    \"\"\"\n    width = max(len(a), len(b))\n    left = (1,) * (width - len(a)) + tuple(a)\n    right = (1,) * (width - len(b)) + tuple(b)\n    out = []\n    for x, y in zip(left, right):\n        if x != y and x != 1 and y != 1:\n            return None\n        out.append(y if x == 1 else x)    # not max(): 1 against 0 is 0\n    return tuple(out)"
   },
   {
    "name": "pairwise_distances",

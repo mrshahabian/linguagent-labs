@@ -17,7 +17,7 @@ def broadcast_shape(a, b):
 
     The rule: align the shapes from the RIGHT, pad the shorter with 1s, and
     for each axis the sizes must be equal or one of them must be 1. The
-    result takes the larger of the two.
+    result takes the size that is not 1 (a 1 against a 0 gives 0, not 1).
 
     broadcast_shape((3, 1), (1, 4)) -> (3, 4)
     broadcast_shape((3,), (4,))     -> None

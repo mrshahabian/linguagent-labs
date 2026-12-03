@@ -17,13 +17,18 @@ class TestBroadcastShape(unittest.TestCase):
     def test_scalar_broadcasts_with_anything(self):
         self.assertEqual(m.broadcast_shape((), (2, 3)), (2, 3))
 
+    def test_one_stretches_to_zero(self):
+        # The size that is not 1 wins, even when it is the smaller one.
+        self.assertEqual(m.broadcast_shape((0,), (1,)), (0,))
+        self.assertEqual(m.broadcast_shape((1, 0), (3, 1)), (3, 0))
+
     def test_incompatible_returns_none(self):
         self.assertIsNone(m.broadcast_shape((3,), (4,)))
         self.assertIsNone(m.broadcast_shape((2, 3), (2, 4)))
 
     def test_agrees_with_numpy(self):
         for a, b in [((3, 1), (1, 4)), ((5,), (3, 5)), ((), (2, 3)),
-                     ((2, 1, 4), (3, 1))]:
+                     ((2, 1, 4), (3, 1)), ((0,), (1,)), ((1, 0), (3, 1))]:
             self.assertEqual(m.broadcast_shape(a, b),
                              np.broadcast_shapes(a, b))
 

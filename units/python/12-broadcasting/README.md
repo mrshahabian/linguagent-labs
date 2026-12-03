@@ -42,13 +42,15 @@ go — each section below tells you which row it's building:
 
 Align the shapes **from the right**. Pad the shorter one with leading 1s.
 For each axis, the sizes must be **equal**, or **one of them must be 1**. The
-output takes the larger.
+output takes the size that is **not 1**: usually the larger, but a 1 against a 0
+gives 0, because the 1 is the one that stretches.
 
 ```
 (3, 1)  and  (1, 4)   ->  (3, 4)      ok
 (5, 3)  and     (3,)  ->  (5, 3)      ok, (3,) is padded to (1, 3)
 (3,)    and     (4,)  ->  error       3 != 4 and neither is 1
 (2, 3)  and  (3, 2)   ->  error       aligned from the right: 3 vs 2
+(0,)    and     (1,)  ->  (0,)        ok, the 1 stretches to 0 (not max)
 ```
 
 A size-1 axis is not copied — NumPy sets its stride to 0 and re-reads the
@@ -109,8 +111,10 @@ against `boxes_b[:, i][None, :]` for each of x1/y1/x2/y2 — it is `iou`.
 **The memory warning.** The intermediate above is `n * m * d` elements. For
 10k × 10k × 128 float32 that is 51 GB. Interviewers love this follow-up: the
 production form expands `‖a - b‖² = ‖a‖² + ‖b‖² - 2a·b` so you only ever
-materialise `(n, m)`. Know that the naive version is correct *and* know when
-it stops being usable.
+materialise `(n, m)`. One catch: rounding can make that sum slightly negative
+(and a point's distance to itself not exactly 0), so clamp with
+`np.maximum(d2, 0)` before the square root, or `np.sqrt` returns NaN. Know
+that the naive version is correct *and* know when it stops being usable.
 
 **In `exercises.py`:** `pairwise_distances` and `one_hot` are fully built
 from this section's technique alone. `iou` uses the same None-axis trick for

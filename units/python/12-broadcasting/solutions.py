@@ -8,7 +8,7 @@ def broadcast_shape(a, b):
 
     The rule: align the shapes from the RIGHT, pad the shorter with 1s, and
     for each axis the sizes must be equal or one of them must be 1. The
-    result takes the larger of the two.
+    result takes the size that is not 1 (a 1 against a 0 gives 0, not 1).
 
     broadcast_shape((3, 1), (1, 4)) -> (3, 4)
     broadcast_shape((3,), (4,))     -> None
@@ -20,7 +20,7 @@ def broadcast_shape(a, b):
     for x, y in zip(left, right):
         if x != y and x != 1 and y != 1:
             return None
-        out.append(max(x, y))
+        out.append(y if x == 1 else x)    # not max(): 1 against 0 is 0
     return tuple(out)
 
 
